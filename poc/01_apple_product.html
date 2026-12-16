@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PoC A: Product Showcase — L;IT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --band: #f5f5f7;
+      --ink: #1d1d1f;
+      --sub: #6e6e73;
+      --blue: #0066cc;
+      --sans: -apple-system, BlinkMacSystemFont, 'Inter', 'Noto Sans JP', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .nav { max-width: 980px; margin: 0 auto; height: 48px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+    .nav-brand { font-weight: 600; font-size: 15px; letter-spacing: -0.02em; }
+    .nav-menu { display: flex; gap: 28px; color: var(--sub); }
+    .nav-menu a { color: inherit; text-decoration: none; }
+    .nav-menu a:hover { color: var(--ink); }
+
+    .hero {
+      padding: 88px 22px 64px;
+      text-align: center;
+      max-width: 980px; margin: 0 auto;
+    }
+    .hero h1 {
+      margin: 0 auto 18px;
+      font-size: clamp(34px, 5.4vw, 60px);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      max-width: 780px;
+    }
+    .hero p {
+      margin: 0 auto 28px;
+      font-size: clamp(16px, 2vw, 20px);
+      line-height: 1.55;
+      color: var(--sub);
+      max-width: 600px;
+      font-weight: 400;
+    }
+    .hero-links { display: flex; gap: 24px; justify-content: center; margin-bottom: 56px; font-size: 17px; }
+    .hero-links a { color: var(--blue); text-decoration: none; font-weight: 500; }
+    .hero-links a:hover { text-decoration: underline; }
+
+    .stage-wrap {
+      background: var(--band);
+      border-radius: 32px;
+      padding: 48px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .stage-video {
+      width: min(320px, 100%);
+      border-radius: 28px;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.14);
+      display: block;
+    }
+    .stage-caption {
+      margin-top: 24px;
+      font-size: 14px;
+      color: var(--sub);
+    }
+
+    .band { background: var(--band); padding: 96px 22px; margin-top: 88px; }
+    .band-inner { max-width: 980px; margin: 0 auto; }
+    .band h2 {
+      margin: 0 0 48px;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      text-align: center;
+    }
+
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .showcase-item {
+      background: #fff;
+      border-radius: 24px;
+      padding: 40px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 280px;
+    }
+    .showcase-icon {
+      width: 60px; height: 60px; border-radius: 14px;
+      background: var(--band); display: flex; align-items: center; justify-content: center;
+      overflow: hidden; margin-bottom: 24px; font-size: 28px;
+    }
+    .showcase-icon img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+    .showcase-item h3 { margin: 0 0 10px; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .showcase-item p { margin: 0; font-size: 15px; color: var(--sub); line-height: 1.6; }
+    .showcase-meta { margin-top: 24px; font-size: 13px; color: var(--blue); font-weight: 500; }
+
+    .statement {
+      max-width: 760px; margin: 0 auto; padding: 108px 22px; text-align: center;
+    }
+    .statement h2 { font-size: clamp(26px, 3.6vw, 40px); letter-spacing: -0.025em; margin: 0 0 20px; line-height: 1.25; }
+    .statement p { font-size: 17px; color: var(--sub); line-height: 1.7; margin: 0; }
+
+    footer {
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+      padding: 28px 22px 48px;
+      max-width: 980px; margin: 0 auto;
+      font-size: 12px; color: var(--sub);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .nav-menu { display: none; }
+      .hero { padding: 52px 18px 40px; }
+      .showcase-grid { grid-template-columns: 1fr; }
+      .showcase-item { padding: 28px 24px; min-height: auto; }
+      .band { padding: 64px 18px; margin-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="nav-brand">L;IT</div>
+      <div class="nav-menu">
+        <a href="#works">つくったもの</a>
+        <a href="#philosophy">大切にしていること</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1 id="heroTitle"></h1>
+      <p id="heroDesc"></p>
+      <div class="hero-links">
+        <a href="#works">つくったものを見る &rsaquo;</a>
+        <a href="#philosophy">考え方を見る &rsaquo;</a>
+      </div>
+      <div class="stage-wrap">
+        <video class="stage-video" src="./assets/daytrack_demo.mp4" autoplay muted loop playsinline controls></video>
+        <div class="stage-caption">でいとらっく（DayTrack） — App Store 公開中</div>
+      </div>
+    </section>
+
+    <section class="band" id="works">
+      <div class="band-inner">
+        <h2>暮らしと仕事を支える、8つのプロダクト。</h2>
+        <div class="showcase-grid" id="grid"></div>
+      </div>
+    </section>
+
+    <section class="statement" id="philosophy">
+      <h2>小さく試して、数字で確かめて、長く育てる。</h2>
+      <p>作って終わりにせず、リリース後の使われ方や数字を見ながら、心地よく使い続けられる形へ丁寧に磨き上げていきます。</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>L;IT</span>
+    <span>Product Showcase Concept</span>
+  </footer>
+
+  <script src="./portfolio-data.js"></script>
+  <script>
+    const d = window.PORTFOLIO_DATA;
+    document.getElementById('heroTitle').textContent = d.brand.tagline;
+    document.getElementById('heroDesc').textContent = d.brand.description;
+    document.getElementById('grid').innerHTML = d.projects.map(p => `
+      <article class="showcase-item">
+        <div>
+          <div class="showcase-icon">${p.logo ? `<img src="${p.logo}" alt="${p.title}">` : p.icon}</div>
+          <h3>${p.title}</h3>
+          <p>${p.detail}</p>
+        </div>
+        <div class="showcase-meta">${p.status}</div>
+      </article>
+    `).join('');
+  </script>
+</body>
+</html>

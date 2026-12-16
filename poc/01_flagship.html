@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L;IT — Engineering &amp; Product Craft</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #040406;
+      --ink: #f5f5f7;
+      --muted: rgba(245, 245, 247, 0.56);
+      --line: rgba(255, 255, 255, 0.09);
+      --glass: rgba(255, 255, 255, 0.04);
+      --accent: #60a5fa;
+      --sans: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      --display: 'Syne', 'Inter', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Film Grain Texture */
+    .grain {
+      position: fixed; inset: -50%; width: 200%; height: 200%;
+      z-index: 90; pointer-events: none; opacity: 0.038;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Ambient Light Layer */
+    .ambient {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background:
+        radial-gradient(800px circle at var(--mx, 65%) var(--my, 35%), rgba(96, 165, 250, 0.16), transparent 60%),
+        radial-gradient(650px circle at 20% 80%, rgba(167, 139, 250, 0.12), transparent 65%);
+      transition: background 0.15s ease-out;
+    }
+
+    /* Floating Glass Header */
+    header {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 50; width: min(920px, calc(100% - 32px));
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(16, 16, 20, 0.55);
+      backdrop-filter: saturate(180%) blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { font-family: var(--display); font-weight: 700; font-size: 16px; letter-spacing: 0.04em; }
+    nav { display: flex; gap: 26px; align-items: center; font-size: 12.5px; color: var(--muted); }
+    nav a { color: inherit; text-decoration: none; transition: color 0.2s; }
+    nav a:hover { color: var(--ink); }
+    .nav-cta {
+      padding: 7px 16px; border-radius: 999px;
+      background: var(--ink); color: #040406; font-weight: 600; font-size: 12px;
+      text-decoration: none; transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* Hero: 1-Frame Visual Composition */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 120px 28px 80px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .hero-watermark {
+      position: absolute;
+      top: 52%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--display);
+      font-size: clamp(140px, 26vw, 340px);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      color: rgba(255, 255, 255, 0.024);
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      z-index: -1;
+    }
+    .hero-copy {
+      opacity: 0; transform: translateY(22px);
+      animation: heroIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.08s forwards;
+    }
+    @keyframes heroIn {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--muted); letter-spacing: 0.06em;
+      margin-bottom: 20px;
+    }
+    .pulse {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+    .hero h1 {
+      margin: 0 0 24px;
+      font-size: clamp(36px, 4.4vw, 58px);
+      font-weight: 600;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+      background: linear-gradient(180deg, #ffffff 15%, rgba(255, 255, 255, 0.62) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      margin: 0 0 36px;
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--muted);
+      max-width: 440px;
+    }
+    .hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .btn-mag {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 26px; border-radius: 999px;
+      background: var(--ink); color: #040406;
+      font-size: 13.5px; font-weight: 600; text-decoration: none;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s;
+    }
+    .btn-mag:hover { box-shadow: 0 12px 32px rgba(255, 255, 255, 0.16); }
+    .btn-link {
+      font-size: 13.5px; color: var(--muted); text-decoration: none;
+      padding: 12px 10px; transition: color 0.2s;
+    }
+    .btn-link:hover { color: var(--ink); }
+
+    /* Hero Visual Stage */
+    .hero-visual {
+      position: relative;
+      display: flex; justify-content: center; align-items: center;
+      perspective: 1200px;
+    }
+    @keyframes heroVisualIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .device-halo {
+      position: absolute; width: 340px; height: 340px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.28), rgba(167, 139, 250, 0.12) 45%, transparent 72%);
+      filter: blur(28px); z-index: -1;
+    }
+    .device-frame {
+      position: relative;
+      width: min(296px, 82vw);
+      border-radius: 44px;
+      padding: 10px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04));
+      box-shadow:
+        0 40px 90px rgba(0, 0, 0, 0.75),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+      transform: rotateY(-6deg) rotateX(3deg);
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .hero-visual:hover .device-frame { transform: rotateY(0deg) rotateX(0deg) scale(1.02); }
+    .device-frame video {
+      width: 100%; display: block; border-radius: 34px;
+      background: #000;
+    }
+    .float-badge {
+      position: absolute;
+      bottom: 28px; left: -24px;
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: rgba(16, 18, 24, 0.72);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+    .float-badge strong { display: block; font-size: 13px; font-weight: 600; }
+    .float-badge span { font-size: 11px; color: var(--muted); }
+
+    /* Section 2: Sticky Scroll Showcase */
+    .showcase-sec {
+      max-width: 1180px; margin: 0 auto; padding: 120px 28px;
+      border-top: 1px solid var(--line);
+    }
+    .sec-intro { max-width: 680px; margin-bottom: 72px; }
+    .sec-intro h2 {
+      margin: 0 0 16px;
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 600; letter-spacing: -0.03em; line-height: 1.18;
+    }
+    .sec-intro p { margin: 0; font-size: 16px; color: var(--muted); }
+
+    .sticky-layout {
+      display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 64px; align-items: start;
+    }
+    .sticky-preview {
+      position: sticky; top: 110px;
+      height: 520px;
+      border-radius: 32px;
+      background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.06), rgba(255,255,255,0.015));
+      border: 1px solid var(--line);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 36px; text-align: center; overflow: hidden;
+    }
+    .sp-media {
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .sp-media img {
+      width: 120px; height: 120px; border-radius: 28px; background: #fff; padding: 14px;
+      object-fit: contain; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); margin-bottom: 24px;
+    }
+    .sp-media video {
+      width: 200px; border-radius: 24px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6); margin-bottom: 18px;
+    }
+    .sp-media h3 { margin: 0 0 8px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+    .sp-media p { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 320px; line-height: 1.7; }
+
+    .story-list { display: flex; flex-direction: column; gap: 24px; }
+    .story-item {
+      padding: 36px 32px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.018);
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity: 0.48;
+    }
+    .story-item.active, .story-item:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.22);
+      transform: translateX(6px);
+    }
+    .story-meta { font-size: 12px; color: var(--accent); font-weight: 500; margin-bottom: 10px; }
+    .story-item h3 { margin: 0 0 10px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+    .story-item p { margin: 0 0 16px; font-size: 14.5px; color: var(--muted); line-height: 1.7; }
+    .story-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .story-tags span {
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.72);
+    }
+
+    /* Section 3: Closing Statement */
+    .closing {
+      max-width: 900px; margin: 0 auto; padding: 120px 28px 140px; text-align: center;
+    }
+    .closing h2 {
+      margin: 0 0 20px; font-size: clamp(30px, 4.5vw, 52px);
+      font-weight: 600; letter-spacing: -0.03em; line-height: 1.18;
+    }
+    .closing p { margin: 0 auto 36px; max-width: 520px; font-size: 16px; color: var(--muted); line-height: 1.75; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      max-width: 1180px; margin: 0 auto; padding: 28px;
+      font-size: 12px; color: var(--muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+
+    @media (max-width: 860px) {
+      nav a { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 110px 20px 64px; text-align: center; }
+      .hero-sub { margin-left: auto; margin-right: auto; }
+      .hero-actions { justify-content: center; }
+      .float-badge { left: 8px; bottom: 14px; }
+      .sticky-layout { grid-template-columns: 1fr; }
+      .sticky-preview { position: static; height: auto; min-height: 320px; margin-bottom: 16px; }
+      .story-item { opacity: 1; padding: 24px 20px; }
+      .story-item:hover, .story-item.active { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+  <div class="ambient"></div>
+
+  <header>
+    <div class="brand">L;IT</div>
+    <nav>
+      <a href="#works">Works</a>
+      <a href="#craft">Philosophy</a>
+      <a href="#craft" class="nav-cta">相談する</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="hero-watermark" id="watermark">L;IT</div>
+      <div class="hero-copy">
+        <div class="hero-kicker"><span class="pulse"></span><span>iOS Apps &amp; Web Systems Studio</span></div>
+        <h1>思考を、<br />手触りのある<br />形へ。</h1>
+        <p class="hero-sub">使う人の迷いをなくし、数字で確かめながら長く育てる。個人開発から業務システムまで一貫して手がけるラボ。</p>
+        <div class="hero-actions">
+          <a href="#works" class="btn-mag" id="magBtn">つくったものを見る</a>
+          <a href="#craft" class="btn-link">開発の考え方</a>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="device-halo"></div>
+        <div class="device-frame">
+          <video src="./assets/daytrack_demo.mp4" autoplay muted loop playsinline></video>
+          <div class="float-badge">
+            <strong>でいとらっく（DayTrack）</strong>
+            <span>iOS / On-Device AI</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="showcase-sec" id="works">
+      <div class="sec-intro">
+        <h2>暮らしと現場を動かす、<br />8つのプロダクト。</h2>
+        <p>スクロールまたは選択で、それぞれの役割と技術構成をご覧いただけます。</p>
+      </div>
+
+      <div class="sticky-layout">
+        <aside class="sticky-preview">
+          <div class="sp-media" id="spMedia"></div>
+        </aside>
+        <div class="story-list" id="storyList"></div>
+      </div>
+    </section>
+
+    <section class="closing" id="craft">
+      <h2>小さく出して、データで磨く。</h2>
+      <p>作って終わりにせず、リリース後の利用動向と計測データから改善を回し続けることで、本当に使われるプロダクトへ育てます。</p>
+      <a href="#hero" class="btn-mag">トップへ戻る</a>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 L;IT</span>
+    <span>Tokyo / Yokohama</span>
+  </footer>
+
+  <script src="./portfolio-data.js"></script>
+  <script>
+    const projects = window.PORTFOLIO_DATA.projects;
+    const storyList = document.getElementById('storyList');
+    const spMedia = document.getElementById('spMedia');
+    let currentIdx = -1;
+
+    function activate(idx) {
+      if (idx === currentIdx) return;
+      currentIdx = idx;
+      const p = projects[idx];
+      document.querySelectorAll('.story-item').forEach((el, i) => el.classList.toggle('active', i === idx));
+
+      spMedia.style.opacity = '0';
+      spMedia.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        const visual = p.video
+          ? `<video src="${p.video}" autoplay muted loop playsinline></video>`
+          : (p.logo ? `<img src="${p.logo}" alt="${p.title}">` : `<div style="font-size:68px;margin-bottom:20px;">${p.icon}</div>`);
+        spMedia.innerHTML = `${visual}<h3>${p.title}</h3><p>${p.summary}</p>`;
+        spMedia.style.opacity = '1';
+        spMedia.style.transform = 'scale(1)';
+      }, 150);
+    }
+
+    storyList.innerHTML = projects.map((p, i) => `
+      <article class="story-item" data-idx="${i}">
+        <div class="story-meta">${p.categoryLabel} — ${p.status}</div>
+        <h3>${p.title}</h3>
+        <p>${p.detail}</p>
+        <div class="story-tags">${p.tags.map(t => `<span>${t}</span>`).join('')}</div>
+      </article>
+    `).join('');
+
+    const items = document.querySelectorAll('.story-item');
+    items.forEach(el => {
+      el.addEventListener('click', () => activate(Number(el.dataset.idx)));
+    });
+
+    // Scroll-triggered active card sync
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) activate(Number(entry.target.dataset.idx));
+      });
+    }, { rootMargin: '-38% 0px -48% 0px', threshold: 0.1 });
+    items.forEach(el => io.observe(el));
+    activate(0);
+
+    // Ambient cursor spotlight + subtle watermark parallax
+    window.addEventListener('pointermove', e => {
+      document.documentElement.style.setProperty('--mx', (e.clientX / window.innerWidth * 100).toFixed(1) + '%');
+      document.documentElement.style.setProperty('--my', (e.clientY / window.innerHeight * 100).toFixed(1) + '%');
+    });
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      const wm = document.getElementById('watermark');
+      if (wm && y < 900) wm.style.transform = `translate(-50%, calc(-50% + ${y * 0.18}px))`;
+    }, { passive: true });
+  </script>
+</body>
+</html>

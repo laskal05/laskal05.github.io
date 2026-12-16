@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PoC 04: Swiss Architect — L;IT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #f3f1ec; --ink: #181816; --muted: #706d66; --line: rgba(24,24,22,0.14); --accent: #dc2626; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Noto Sans JP', sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    .topbar { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--line); font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+    .topbar div { padding: 16px 24px; border-right: 1px solid var(--line); }
+    .topbar div:last-child { border-right: none; text-align: right; }
+
+    .hero { display: grid; grid-template-columns: 1.4fr 0.6fr; border-bottom: 1px solid var(--line); }
+    .hero-left { padding: 72px 32px; border-right: 1px solid var(--line); }
+    .hero-left h1 { margin: 0 0 24px; font-size: clamp(36px, 5.4vw, 68px); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; }
+    .hero-left p { margin: 0; max-width: 480px; font-size: 15px; color: var(--muted); line-height: 1.8; }
+    .hero-right { padding: 36px; display: flex; align-items: center; justify-content: center; background: #eae7e0; }
+    .hero-right video { width: min(240px, 100%); border-radius: 26px; box-shadow: 0 24px 50px rgba(0,0,0,0.16); }
+
+    .arch-list { display: grid; grid-template-columns: repeat(2, 1fr); }
+    .arch-cell {
+      padding: 36px 32px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line);
+      transition: background 0.2s; display: flex; flex-direction: column; justify-content: space-between; min-height: 230px;
+    }
+    .arch-cell:nth-child(2n) { border-right: none; }
+    .arch-cell:hover { background: #ffffff; }
+    .arch-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .arch-num { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--accent); }
+    .arch-logo { width: 44px; height: 44px; border-radius: 10px; background: #fff; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 20px; }
+    .arch-logo img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+    .arch-cell h3 { margin: 0 0 8px; font-size: 20px; letter-spacing: -0.015em; }
+    .arch-cell p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+
+    @media (max-width: 820px) {
+      .topbar { grid-template-columns: 1fr 1fr; } .topbar div:nth-child(2) { display: none; }
+      .hero { grid-template-columns: 1fr; } .hero-left { border-right: none; border-bottom: 1px solid var(--line); padding: 44px 20px; }
+      .arch-list { grid-template-columns: 1fr; } .arch-cell { border-right: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>L;IT STUDIO</div>
+    <div>SYSTEMS &amp; MOBILE</div>
+    <div>TOKYO / YOKOHAMA</div>
+  </div>
+  <section class="hero">
+    <div class="hero-left">
+      <h1>設計図のように、<br />揺るがない実装を。</h1>
+      <p>構造の美しさと実測に基づく改善で、使い続けられるアプリケーションを構築します。</p>
+    </div>
+    <div class="hero-right">
+      <video src="./assets/daytrack_demo.mp4" autoplay muted loop playsinline></video>
+    </div>
+  </section>
+  <section class="arch-list" id="archList"></section>
+  <script src="./portfolio-data.js"></script>
+  <script>
+    document.getElementById('archList').innerHTML = window.PORTFOLIO_DATA.projects.map((p, i) => `
+      <article class="arch-cell">
+        <div class="arch-top">
+          <span class="arch-num">NO.${String(i + 1).padStart(2, '0')} / ${p.status}</span>
+          <div class="arch-logo">${p.logo ? `<img src="${p.logo}" alt="${p.title}">` : p.icon}</div>
+        </div>
+        <div>
+          <h3>${p.title}</h3>
+          <p>${p.detail}</p>
+        </div>
+      </article>
+    `).join('');
+  </script>
+</body>
+</html>

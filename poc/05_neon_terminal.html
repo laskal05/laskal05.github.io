@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PoC 05: Cyber Luxury — L;IT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg: #030405; --ink: #f0fdf4; --muted: #71717a; --emerald: #10b981; --border: rgba(255,255,255,0.09); }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: radial-gradient(700px circle at 50% 0%, rgba(16,185,129,0.14), transparent 55%), var(--bg);
+      color: var(--ink); font-family: 'Inter', 'Noto Sans JP', sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header { padding: 24px 0; display: flex; justify-content: space-between; align-items: center; }
+    .cmd-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #a1a1aa;
+      padding: 8px 16px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    }
+    .hero { padding: 72px 0 64px; text-align: center; }
+    .hero h1 {
+      margin: 0 auto 20px; font-size: clamp(36px, 5.4vw, 64px); line-height: 1.1; letter-spacing: -0.035em;
+      background: linear-gradient(180deg, #ffffff 20%, #6ee7b7 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { margin: 0 auto 44px; max-width: 520px; color: var(--muted); font-size: 15.5px; line-height: 1.7; }
+
+    .win {
+      max-width: 920px; margin: 0 auto 88px; border-radius: 22px; overflow: hidden;
+      background: #0a0c0e; border: 1px solid rgba(16,185,129,0.28);
+      box-shadow: 0 32px 90px rgba(0,0,0,0.75), 0 0 60px rgba(16,185,129,0.08);
+    }
+    .win-bar {
+      padding: 12px 18px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted);
+    }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.16); display: block; }
+    .win-body { display: grid; grid-template-columns: 1fr 280px; gap: 36px; padding: 36px; align-items: center; text-align: left; }
+    .win-body video { width: 100%; border-radius: 22px; box-shadow: 0 18px 45px rgba(0,0,0,0.6); }
+
+    .stack { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; padding-bottom: 96px; }
+    .item {
+      padding: 26px; border-radius: 18px; background: rgba(255,255,255,0.025); border: 1px solid var(--border);
+      display: flex; gap: 16px; align-items: flex-start; transition: border-color 0.2s, background 0.2s;
+    }
+    .item:hover { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.04); }
+    .item-ico { width: 46px; height: 46px; border-radius: 12px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-size: 22px; }
+    .item-ico img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
+    .item h3 { margin: 0 0 6px; font-size: 17px; }
+    .item p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+
+    @media (max-width: 780px) { .win-body { grid-template-columns: 1fr; padding: 24px; } .stack { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <strong style="font-family:'JetBrains Mono',monospace;">L;IT // LAB</strong>
+      <div class="cmd-pill">⌘K &nbsp; Explore Works</div>
+    </header>
+    <section class="hero">
+      <h1>速く、静かに、<br />核心だけを実装する。</h1>
+      <p>個人開発のスピードと業務システムの堅牢性を両立するエンジニアリング・スタジオ。</p>
+      <div class="win">
+        <div class="win-bar"><div class="dots"><i></i><i></i><i></i></div><span>daytrack-ios — live preview</span></div>
+        <div class="win-body" id="winBody"></div>
+      </div>
+      <div class="stack" id="stack"></div>
+    </section>
+  </div>
+  <script src="./portfolio-data.js"></script>
+  <script>
+    const d = window.PORTFOLIO_DATA;
+    const p0 = d.projects[0];
+    document.getElementById('winBody').innerHTML = `
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#10b981;margin-bottom:10px;">FLAGSHIP PRODUCT</div>
+        <h2 style="margin:0 0 12px;font-size:26px;">${p0.title}</h2>
+        <p style="margin:0;font-size:14.5px;color:#a1a1aa;line-height:1.75;">${p0.detail}</p>
+      </div>
+      <div><video src="${p0.video}" autoplay muted loop playsinline></video></div>
+    `;
+    document.getElementById('stack').innerHTML = d.projects.slice(1).map(p => `
+      <article class="item">
+        <div class="item-ico">${p.logo ? `<img src="${p.logo}" alt="${p.title}">` : p.icon}</div>
+        <div><h3>${p.title}</h3><p>${p.detail}</p></div>
+      </article>
+    `).join('');
+  </script>
+</body>
+</html>

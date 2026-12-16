@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>L;IT — 昭和クラフト案内所（パタパタ×選局UI）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f3ebdc;
+      --paper-dark: #e6dac4;
+      --ink: #1f1b16;
+      --ink-soft: #574f44;
+      --board: #182620;
+      --board-edge: #2c4036;
+      --amber: #f59e0b;
+      --amber-glow: #fcd34d;
+      --vermilion: #c43c29;
+      --vermilion-dark: #96291a;
+      --brass: #b48a3e;
+      --green-retro: #245743;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      overflow-x: clip;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Noto Sans JP', sans-serif;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle vintage paper ruled lines */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(31, 27, 22, 0.045) 1px, transparent 1px);
+      background-size: 22px 22px;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Retro Header (Newspaper / Station Masthead) */
+    header {
+      background: var(--paper);
+      border-bottom: 3px double var(--ink);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .masthead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+    }
+    .logo-stamp {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .hanko {
+      width: 42px;
+      height: 42px;
+      border: 2.5px solid var(--vermilion);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 900;
+      font-size: 16px;
+      color: var(--vermilion);
+      transform: rotate(-4deg);
+      background: rgba(196, 60, 41, 0.06);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .nav-menu a {
+      text-decoration: none;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      border-bottom: 2px solid transparent;
+      padding-bottom: 2px;
+    }
+    .nav-menu a:hover { border-color: var(--vermilion); color: var(--vermilion); }
+
+    /* Tactile Physical Push Button */
+    .push-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      background: var(--vermilion);
+      border: 2px solid var(--ink);
+      border-radius: 6px;
+      box-shadow: 0 4px 0 var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s;
+    }
+    .push-btn:hover { background: #d64531; }
+    .push-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+    .push-btn.secondary {
+      background: var(--paper-dark);
+      color: var(--ink);
+    }
+    .push-btn.secondary:hover { background: #ddd0b6; }
+
+    /* Hero Section with Split-Flap Board */
+    .hero {
+      padding: 36px 0 44px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+      border-bottom: 2px solid var(--ink);
+    }
+    .hero > *, .radio-deck > *, .catalog-grid > * { min-width: 0; max-width: 100%; }
+
+    .edition-tag {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--paper);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+    .hero-h1 {
+      font-family: 'Noto Serif JP', serif;
+      font-size: clamp(28px, 4.2vw, 46px);
+      font-weight: 900;
+      line-height: 1.3;
+      margin: 0 0 18px;
+      color: var(--ink);
+    }
+    .hero-h1 mark {
+      background: linear-gradient(transparent 62%, rgba(245, 158, 11, 0.42) 62%);
+      color: inherit;
+      padding: 0 4px;
+    }
+    .hero-lead {
+      font-size: 16px;
+      color: var(--ink-soft);
+      margin: 0 0 24px;
+      font-weight: 500;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    /* Split-Flap Station Board (パタパタ案内板) */
+    .flap-chassis {
+      background: var(--board);
+      border: 4px solid var(--ink);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 8px 8px 0 var(--brass);
+      color: #fff;
+    }
+    .flap-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.25);
+      font-size: 12px;
+      color: var(--amber-glow);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .lamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .lamp-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+      animation: blinkLamp 1.8s infinite;
+    }
+    @keyframes blinkLamp {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .flap-row {
+      margin-bottom: 14px;
+    }
+    .flap-label {
+      font-size: 11px;
+      color: #a7c4b5;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .flap-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .flap-cell {
+      width: 30px;
+      height: 40px;
+      background: #0d1512;
+      border: 1px solid #354c41;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 900;
+      font-size: 17px;
+      color: var(--amber-glow);
+      position: relative;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7);
+      transition: transform 0.12s ease;
+    }
+    .flap-cell::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.75);
+    }
+    .flap-cell.flipping {
+      transform: rotateX(75deg);
+      color: #fff;
+    }
+    .flap-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.22);
+    }
+    .flap-btn {
+      background: var(--amber);
+      color: var(--ink);
+      border: 2px solid #000;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #000;
+    }
+    .flap-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #000; }
+
+    /* Stats Strip (昭和の商店・信頼看板風) */
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 2px solid var(--ink);
+      background: var(--paper-dark);
+    }
+    .trust-item {
+      padding: 20px 18px;
+      text-align: center;
+      border-right: 1px solid rgba(31, 27, 22, 0.25);
+    }
+    .trust-item:last-child { border-right: none; }
+    .trust-val {
+      font-family: 'Noto Serif JP', serif;
+      font-size: clamp(26px, 3vw, 34px);
+      font-weight: 900;
+      color: var(--vermilion);
+      line-height: 1.2;
+    }
+    .trust-lbl {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    /* Section Header */
+    .sec-head {
+      margin: 44px 0 22px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 3px solid var(--ink);
+      padding-bottom: 10px;
+    }
+    .sec-title {
+      font-family: 'Noto Serif JP', serif;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 900;
+      margin: 0;
+    }
+    .sec-sub {
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    /* Showa TV / Radio Channel Selector (カチッと選局ショーケース) */
+    .radio-deck {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      background: #2b241d;
+      border: 4px solid var(--ink);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 8px 8px 0 rgba(31, 27, 22, 0.22);
+      color: #f8f3e8;
+      margin-bottom: 44px;
+    }
+    .crt-screen {
+      background: #101b16;
+      border: 4px solid #4d4235;
+      border-radius: 18px;
+      padding: 22px;
+      position: relative;
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 290px;
+    }
+    /* Subtle CRT scanline */
+    .crt-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: 14px;
+      background: repeating-linear-gradient(to bottom, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 3px);
+    }
+    .crt-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .crt-ch {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 15px;
+      color: #4ade80;
+      background: rgba(74, 222, 128, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      padding: 3px 10px;
+      border-radius: 4px;
+    }
+    .crt-status {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amber-glow);
+    }
+    .crt-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin: 8px 0 14px;
+    }
+    .crt-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .crt-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .crt-title {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 22px;
+      font-weight: 900;
+      margin: 0 0 8px;
+      color: #fff;
+    }
+    .crt-desc {
+      font-size: 14px;
+      color: #d1ddd6;
+      margin: 0;
+      line-height: 1.7;
+    }
+    .crt-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .crt-tag {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--amber-glow);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-weight: 700;
+    }
+
+    /* Channel Tuner Panel + Analog Meter */
+    .tuner-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      background: #3a3026;
+      border: 2px solid #594b3d;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .vu-meter {
+      background: #f5ebd6;
+      border: 3px solid #1f1b16;
+      border-radius: 8px;
+      padding: 10px 12px 6px;
+      color: var(--ink);
+      position: relative;
+      overflow: hidden;
+    }
+    .vu-scale {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 16px;
+      position: relative;
+    }
+    .vu-needle {
+      position: absolute;
+      bottom: 0;
+      left: 12%;
+      width: 2.5px;
+      height: 28px;
+      background: var(--vermilion);
+      transform-origin: bottom center;
+      transition: left 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+    .vu-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 900;
+      margin-top: 4px;
+      letter-spacing: 0.12em;
+    }
+    .ch-buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .ch-btn {
+      background: #e6dac4;
+      color: var(--ink);
+      border: 2px solid #111;
+      border-radius: 6px;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #111;
+      transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ch-btn.active {
+      background: var(--amber);
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #111;
+    }
+
+    /* Catalog Cards (大きく見やすい日本語カード) */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 52px;
+    }
+    .kawaraban-card {
+      background: #fbf7ef;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .kawaraban-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--vermilion);
+    }
+    .kw-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px dashed rgba(31, 27, 22, 0.3);
+      padding-bottom: 8px;
+    }
+    .kw-num {
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 900;
+      font-size: 13px;
+      color: var(--vermilion);
+    }
+    .kw-status {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--green-retro);
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .kw-title {
+      font-family: 'Noto Serif JP', serif;
+      font-size: 18px;
+      font-weight: 900;
+      margin: 0;
+    }
+    .kw-desc {
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin: 0;
+      flex: 1;
+    }
+
+    /* Warm Contact Counter (ご相談窓口) */
+    .madoguchi {
+      background: #fbf7ef;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 8px 8px 0 var(--green-retro);
+      margin-bottom: 48px;
+    }
+    .madoguchi h2 {
+      font-family: 'Noto Serif JP', serif;
+      font-size: clamp(22px, 3vw, 30px);
+      margin: 0 0 10px;
+    }
+    .madoguchi p {
+      font-size: 15px;
+      color: var(--ink-soft);
+      max-width: 560px;
+      margin: 0 auto 22px;
+    }
+
+    footer {
+      border-top: 3px double var(--ink);
+      padding: 22px 0 36px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+
+    @media (max-width: 900px) {
+      .hero, .radio-deck { grid-template-columns: 1fr; }
+      .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .nav-menu { display: none; }
+      .trust-strip { grid-template-columns: 1fr; }
+      .trust-item { border-right: none; border-bottom: 1px solid rgba(31, 27, 22, 0.25); padding: 14px; }
+      .trust-item:last-child { border-bottom: none; }
+      .catalog-grid { grid-template-columns: 1fr; }
+      .flap-cell { width: 25px; height: 34px; font-size: 14px; }
+      .ch-buttons { grid-template-columns: 1fr; }
+      .push-btn { padding: 8px 14px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap masthead">
+      <a href="#" class="logo-stamp">
+        <div class="hanko">誠実</div>
+        <div>
+          <div class="brand-title">L;IT 製作所</div>
+          <div class="brand-sub">アプリ・業務システム 設計開発窓口</div>
+        </div>
+      </a>
+      <nav class="nav-menu">
+        <a href="#tuner">選局実績</a>
+        <a href="#catalog">開発一覧</a>
+        <a href="#contact">ご相談窓口</a>
+      </nav>
+      <a href="#contact" class="push-btn">ご相談はこちら</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <span class="edition-tag">設計から運用まで・顔が見える開発</span>
+        <h1 class="hero-h1">
+          使いやすく、壊れない。<br>
+          <mark>暮らしと仕事に寄り添う</mark><br>
+          確かなシステムを。
+        </h1>
+        <p class="hero-lead" id="heroLead"></p>
+        <div class="hero-cta-row">
+          <a href="#tuner" class="push-btn">チャンネルで実績を見る</a>
+          <a href="#catalog" class="push-btn secondary">一覧でじっくり読む</a>
+        </div>
+      </div>
+
+      <!-- 昭和駅のパタパタ案内板 -->
+      <div class="flap-chassis">
+        <div class="flap-top">
+          <span class="lamp"><span class="lamp-dot"></span>本日のご案内板</span>
+          <span id="boardClock">稼働中</span>
+        </div>
+        <div class="flap-row">
+          <div class="flap-label">ただいまの合言葉（パタパタ表示）</div>
+          <div class="flap-cells" id="flapLine1"></div>
+        </div>
+        <div class="flap-row">
+          <div class="flap-label">開発モットー</div>
+          <div class="flap-cells" id="flapLine2"></div>
+        </div>
+        <div class="flap-controls">
+          <span style="font-size:12px;color:#cbe0d4;">押すとパタパタ切り替わります</span>
+          <button class="flap-btn" id="btnNextBoard">案内をめくる ↻</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-strip" id="trustStrip"></section>
+
+    <!-- 昭和テレビ・ラジオ式 チャンネル選局実績 -->
+    <section id="tuner">
+      <div class="sec-head">
+        <h2 class="sec-title">📺 チャンネル式・開発実績案内</h2>
+        <span class="sec-sub">右のボタンをカチッと押すと、画面とメーターが切り替わります</span>
+      </div>
+      <div class="radio-deck">
+        <div class="crt-screen">
+          <div>
+            <div class="crt-top">
+              <span class="crt-ch" id="crtCh">1 CH</span>
+              <span class="crt-status" id="crtStatus">公開中</span>
+            </div>
+            <div class="crt-body">
+              <div class="crt-icon" id="crtIcon">📱</div>
+              <div>
+                <h3 class="crt-title" id="crtTitle"></h3>
+                <p class="crt-desc" id="crtDesc"></p>
+              </div>
+            </div>
+          </div>
+          <div class="crt-tags" id="crtTags"></div>
+        </div>
+
+        <div class="tuner-panel">
+          <div class="vu-meter">
+            <div class="vu-scale">
+              <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+              <div class="vu-needle" id="vuNeedle"></div>
+            </div>
+            <div class="vu-label">同調メーター / TUNING</div>
+          </div>
+          <div class="ch-buttons" id="chButtons"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 読みやすい一覧（瓦版風） -->
+    <section id="catalog">
+      <div class="sec-head">
+        <h2 class="sec-title">📰 これまでの主な制作物一覧</h2>
+        <span class="sec-sub">クリックすると上のブラウン管画面に映ります</span>
+      </div>
+      <div class="catalog-grid" id="catalogGrid"></div>
+    </section>
+
+    <section id="contact" class="madoguchi">
+      <h2>まずは世間話からでも、お気軽に。</h2>
+      <p>「こんなアプリを作れるか」「今の業務をもっと楽にできないか」など、専門用語を使わずに丁寧にお話をお伺いします。</p>
+      <a href="mailto:contact@example.com" class="push-btn">お問い合わせ窓口へ進む →</a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">© L;IT 製作所 — 設計・開発・保守まで一貫対応</div>
+  </footer>
+
+  <script src="./portfolio-data.js"></script>
+  <script>
+    const data = window.PORTFOLIO_DATA;
+    document.getElementById('heroLead').textContent = data.brand.description;
+
+    // 1. Split-Flap Board (パタパタ案内板)
+    const messages = [
+      ['テイネイナシゴト', 'テストジドウカ百％'],
+      ['アプリカイハツ中', 'コソウダンウケツケ'],
+      ['カダイニヨリソウ', 'ツカエルシステムへ'],
+    ];
+    let msgIdx = 0;
+
+    function renderFlapLine(containerId, text) {
+      const box = document.getElementById(containerId);
+      const chars = Array.from(text.padEnd(9, '　').slice(0, 9));
+      if (box.children.length === 0) {
+        chars.forEach(ch => {
+          const cell = document.createElement('div');
+          cell.className = 'flap-cell';
+          cell.textContent = ch;
+          box.appendChild(cell);
+        });
+      } else {
+        chars.forEach((ch, i) => {
+          const cell = box.children[i];
+          setTimeout(() => {
+            cell.classList.add('flipping');
+            setTimeout(() => {
+              cell.textContent = ch;
+              cell.classList.remove('flipping');
+            }, 130);
+          }, i * 55);
+        });
+      }
+    }
+
+    function updateBoard() {
+      const [l1, l2] = messages[msgIdx];
+      renderFlapLine('flapLine1', l1);
+      renderFlapLine('flapLine2', l2);
+    }
+    updateBoard();
+    document.getElementById('btnNextBoard').onclick = () => {
+      msgIdx = (msgIdx + 1) % messages.length;
+      updateBoard();
+    };
+
+    // 2. Trust Strip
+    const trustStrip = document.getElementById('trustStrip');
+    data.brand.stats.forEach(s => {
+      const d = document.createElement('div');
+      d.className = 'trust-item';
+      d.innerHTML = `<div class="trust-val">${s.value}</div><div class="trust-lbl">${s.label}</div>`;
+      trustStrip.appendChild(d);
+    });
+
+    // 3. Radio / TV Channel Selector
+    const chButtons = document.getElementById('chButtons');
+    const vuNeedle = document.getElementById('vuNeedle');
+    const projects = data.projects.slice(0, 7);
+
+    function selectChannel(idx) {
+      const p = projects[idx];
+      document.querySelectorAll('.ch-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+      const pct = 8 + (idx / Math.max(1, projects.length - 1)) * 82;
+      vuNeedle.style.left = pct + '%';
+      document.getElementById('crtCh').textContent = `${idx + 1} CH`;
+      document.getElementById('crtStatus').textContent = p.status;
+      document.getElementById('crtIcon').innerHTML = p.logo ? `<img src="${p.logo}" alt="${p.title}">` : (p.icon || '📺');
+      document.getElementById('crtTitle').textContent = p.title;
+      document.getElementById('crtDesc').textContent = p.detail;
+      document.getElementById('crtTags').innerHTML = p.tags.map(t => `<span class="crt-tag">${t}</span>`).join('');
+    }
+
+    projects.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'ch-btn';
+      btn.textContent = `${idx + 1}ch ${p.title.slice(0, 8)}`;
+      btn.onclick = () => selectChannel(idx);
+      chButtons.appendChild(btn);
+    });
+    selectChannel(0);
+
+    // 4. Catalog Grid
+    const catalogGrid = document.getElementById('catalogGrid');
+    projects.forEach((p, idx) => {
+      const card = document.createElement('article');
+      card.className = 'kawaraban-card';
+      card.innerHTML = `
+        <div class="kw-head">
+          <span class="kw-num">第 ${idx + 1} 号（${p.categoryLabel}）</span>
+          <span class="kw-status">${p.status}</span>
+        </div>
+        <h3 class="kw-title">${p.title}</h3>
+        <p class="kw-desc">${p.summary}</p>
+      `;
+      card.onclick = () => {
+        selectChannel(idx);
+        document.getElementById('tuner').scrollIntoView({ behavior: 'smooth' });
+      };
+      catalogGrid.appendChild(card);
+    });
+  </script>
+</body>
+</html>

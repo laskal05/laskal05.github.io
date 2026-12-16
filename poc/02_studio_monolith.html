@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PoC B: Studio Gallery — L;IT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --ink: #141414;
+      --muted: #767570;
+      --line: rgba(20, 20, 20, 0.1);
+      --sans: 'Plus Jakarta Sans', 'Noto Sans JP', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+
+    header { padding: 28px 0; display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 16px; font-weight: 700; letter-spacing: 0.04em; }
+    .nav { display: flex; gap: 32px; font-size: 13px; color: var(--muted); }
+    .nav a { color: inherit; text-decoration: none; }
+    .nav a:hover { color: var(--ink); }
+
+    .hero { padding: 96px 0 112px; }
+    .hero h1 {
+      margin: 0 0 36px;
+      font-size: clamp(36px, 6vw, 72px);
+      font-weight: 500;
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      max-width: 920px;
+    }
+    .hero-foot {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end;
+      padding-top: 32px; border-top: 1px solid var(--line);
+    }
+    .hero-foot p { margin: 0; font-size: 15px; line-height: 1.8; color: var(--muted); max-width: 480px; }
+    .hero-note { text-align: right; font-size: 13px; color: var(--muted); }
+
+    .gallery-section { padding: 48px 0 112px; }
+    .gallery-layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 56px; align-items: start; }
+    .list-item {
+      padding: 26px 0; border-top: 1px solid var(--line);
+      cursor: pointer; transition: padding-left 0.25s ease, opacity 0.2s ease;
+    }
+    .list-item:last-child { border-bottom: 1px solid var(--line); }
+    .list-item:hover, .list-item.active { padding-left: 14px; }
+    .list-item:not(.active) { opacity: 0.62; }
+    .list-item:hover { opacity: 1; }
+    .list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .list-item h3 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.02em; }
+    .list-item span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .list-item p { margin: 8px 0 0; font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+    .float-stage {
+      position: sticky; top: 48px;
+      background: #f0eee9; border-radius: 20px; padding: 36px;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      min-height: 440px; justify-content: center;
+    }
+    .float-stage img { width: 128px; height: 128px; border-radius: 28px; object-fit: contain; background: #fff; padding: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.08); margin-bottom: 24px; }
+    .float-stage video { width: 220px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.12); margin-bottom: 20px; }
+    .float-stage h4 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+    .float-stage p { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.7; max-width: 320px; }
+
+    footer { padding: 36px 0 56px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+
+    @media (max-width: 820px) {
+      .wrap { padding: 0 20px; }
+      .nav { display: none; }
+      .hero { padding: 48px 0 56px; }
+      .hero-foot { grid-template-columns: 1fr; gap: 16px; }
+      .hero-note { text-align: left; }
+      .gallery-layout { grid-template-columns: 1fr; gap: 32px; }
+      .float-stage { position: static; order: -1; min-height: 300px; padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">L;IT</div>
+      <nav class="nav">
+        <a href="#works">Works</a>
+        <a href="#footer">Studio</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <h1 id="heroTitle"></h1>
+      <div class="hero-foot">
+        <p id="heroDesc"></p>
+        <div class="hero-note">iOS Apps &amp; Web Systems — Tokyo / Yokohama</div>
+      </div>
+    </section>
+
+    <section class="gallery-section" id="works">
+      <div class="gallery-layout">
+        <div id="workList"></div>
+        <aside class="float-stage" id="stage"></aside>
+      </div>
+    </section>
+
+    <footer id="footer">
+      <span>L;IT Software Craft</span>
+      <span>Studio Gallery Concept</span>
+    </footer>
+  </div>
+
+  <script src="./portfolio-data.js"></script>
+  <script>
+    const d = window.PORTFOLIO_DATA;
+    document.getElementById('heroTitle').textContent = d.brand.tagline;
+    document.getElementById('heroDesc').textContent = d.brand.description;
+
+    function show(idx) {
+      const p = d.projects[idx];
+      document.querySelectorAll('.list-item').forEach((el, i) => el.classList.toggle('active', i === idx));
+      const media = p.video
+        ? `<video src="${p.video}" autoplay muted loop playsinline></video>`
+        : (p.logo ? `<img src="${p.logo}" alt="${p.title}">` : `<div style="font-size:64px;margin-bottom:20px;">${p.icon}</div>`);
+      document.getElementById('stage').innerHTML = `${media}<h4>${p.title}</h4><p>${p.detail}</p>`;
+    }
+
+    document.getElementById('workList').innerHTML = d.projects.map((p, i) => `
+      <div class="list-item ${i === 0 ? 'active' : ''}" onmouseenter="show(${i})" onclick="show(${i})">
+        <div class="list-head">
+          <h3>${p.title}</h3>
+          <span>${p.status}</span>
+        </div>
+        <p>${p.summary}</p>
+      </div>
+    `).join('');
+    show(0);
+  </script>
+</body>
+</html>
